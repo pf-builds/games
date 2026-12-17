@@ -1,0 +1,390 @@
+{
+  "time": {
+    "days_per_quarter": 90,
+    "days_per_month": 30,
+    "quarters_per_year": 4,
+    "seasons": [
+      "Spring",
+      "Summer",
+      "Fall",
+      "Winter"
+    ],
+    "season_factor": [
+      1.0,
+      1.3,
+      0.9,
+      0.6
+    ],
+    "speeds": [
+      0,
+      1,
+      3,
+      10
+    ],
+    "_notes": "Clock speed lives in living.day_seconds (real seconds per game day at 1x); 3x and 10x divide it."
+  },
+  "attendance": {
+    "base_demand": 72,
+    "front_gate_capacity": 120,
+    "variety_bonus_per_species": 0.05,
+    "appeal_popularity_divisor": 20,
+    "appeal_min": 0.2,
+    "reference_ticket": 5,
+    "min_ticket": 1,
+    "max_ticket": 20,
+    "elasticity": 0.6,
+    "price_penalty_exponent": 2,
+    "cleanliness_weight": 0.3,
+    "cleanliness_start": 80,
+    "cleanliness_decay_per_day": 0.5,
+    "satisfaction_price_tolerance_cap": 0.3,
+    "empty_park_factor": 0,
+    "reputation_start": 50,
+    "reputation_weight": 0.2,
+    "reputation_drift_per_day": 0.05,
+    "cleanliness_decay_ref_attendance": 100,
+    "cleanliness_decay_min_factor": 0.2,
+    "cleanliness_decay_max_factor": 2.5,
+    "appeal_saturation": {
+      "threshold": 1.5,
+      "cap": 1.6,
+      "k": 1.5,
+      "_notes": "Phase 2b appeal-to-attendance saturation. Below threshold, appeal passes through unchanged (the early/good-run park at appeal ~1.3 is unaffected). Above threshold, a diminishing-returns curve caps effective appeal near cap: effective = threshold + (cap - threshold) x (raw - threshold) / (raw - threshold + k). At appeal 3.0 effective is ~1.55; at 5.0 it is ~1.57. The heavy compression breaks the appeal->attendance->revenue->more dinos->more appeal compounding loop that blew NW past $9M, and the reduced revenue constrains reinvestment (fewer dino purchases, fewer upgrades), creating a secondary feedback that further limits growth."
+    },
+    "_notes": "M2.6: base_demand 60 -> 72 (+20%). Elasticity 0.35 -> 0.6 with a new price_penalty_exponent of 2 (M2.6 playtest-2 fix): at 0.35 a $20 ticket earned as much as a $5 one, so the overspend trap paid for itself. Overcharging is now penalised by the SQUARE of the overcharge, so ticket revenue peaks near $7-8 and collapses above it: a $20 ticket empties the park (0.5% of demand) instead of paying as well as $5 did. Satisfaction (restrooms, tour guides) softens the curve, so investing in visitors is what buys the right to charge more. The reference price is unaffected (priceFactor(reference) = 1), so the classic $5 opening is unchanged. empty_park_factor 0.25 -> 0.15: a park with no living dinosaurs pulls a trickle of visitors and cannot cover its own costs. Cleanliness decay per day = cleanliness_decay_per_day x clamp(attendance / cleanliness_decay_ref_attendance, min_factor, max_factor): an empty park barely gets dirty, a packed one needs more maintenance. M3 carry-over: empty_park_factor 0.15 -> 0. A park with no living dinosaurs has no appeal, so demand and attendance are 0 and concessions (which scale with attendance) earn nothing: an empty park cannot profit."
+  },
+  "revenue": {
+    "per_visitor_concession_spend": 2.5,
+    "tax_rate": 0.15,
+    "concession_cap": 3.0,
+    "concession_k": 2.3,
+    "_concession_notes": "Concession saturation: effectiveFactor = concession_cap x rawFactor / (rawFactor + concession_k). At low tiers (factor 1.3) this is near-linear; at max tiers (factor 3.3) it caps well below the raw sum, so each upgrade tier adds less than the last. Phase 2b: k 1.7 -> 2.3 to compress the high-end concession revenue curve and keep reinvestor NW under $1.5M."
+  },
+  "loan": {
+    "quarterly_principal_ratio": 0.05,
+    "min_quarterly_payment": 500,
+    "borrow_increment": 1000,
+    "overdraft_apr": 0.18
+  },
+  "advertising": {
+    "_notes": "M4: the fixed campaign list moved to data/campaigns.json (a ladder with unlock conditions). Shared marketing mechanics live in balance.marketing."
+  },
+  "auction": {
+    "opening_bid_ratio": 0.5,
+    "rounds_min": 3,
+    "rounds_max": 5,
+    "ai_bidders": 2,
+    "ai_raise_min_ratio": 0.05,
+    "ai_raise_max_ratio": 0.15,
+    "ai_walkaway_ratio": 0.85,
+    "poor_specimen_chance": 0.2,
+    "poor_specimen_health": 40,
+    "ai_raise_chance": 0.8
+  },
+  "goals": {
+    "_notes": "M5 end-game ladder (src/goals.js). Goals fire once, in any order, and are listed in the Goals panel with live progress. loan_repaid: debt at zero. net_worth: cash + assets - debt at or above target. species: that many distinct species alive at once. rating_quarter: a quarter closes with the park rating at or above stars. grand_park: every facility at its top tier AND every spend-threshold prize earned AND rating_quarter stars held for consecutive_quarters quarter closes in a row; fires once with the big fanfare and the Grand Park plaque at the gate. report_card: opens at the close of year `year` (day = year x 4 quarters x 90), grades A-F per metric from the thresholds below (score >= A -> A, >= B -> B ... else F), one comment per grade, overall = mean of grade points (A=4 .. F=0). Profit = summed profit over the final year; attendance = average visitors per day over the final year; welfare = average health of living dinosaurs minus welfare.death_penalty per death and welfare.escape_penalty per escape over the whole game (floor 0); education = Visitor Center tier x education.per_tier + min(education.fact_cap, Fact Book cards opened x education.per_fact) + education.school_bonus if the school program ever ran; satisfaction = mean over the final year's quarter closes of (rating / max stars) x 100. Everything else about a report card is copy.",
+    "loan_repaid": {},
+    "net_worth": {
+      "target": 150000
+    },
+    "species": {
+      "count": 10
+    },
+    "rating_quarter": {
+      "stars": 5
+    },
+    "grand_park": {
+      "stars": 5,
+      "consecutive_quarters": 4
+    },
+    "report_card": {
+      "year": 5,
+      "grade_points": {
+        "A": 4,
+        "B": 3,
+        "C": 2,
+        "D": 1,
+        "F": 0
+      },
+      "profit": {
+        "A": 120000,
+        "B": 60000,
+        "C": 20000,
+        "D": 0
+      },
+      "attendance": {
+        "A": 500,
+        "B": 320,
+        "C": 180,
+        "D": 80
+      },
+      "welfare": {
+        "A": 88,
+        "B": 72,
+        "C": 55,
+        "D": 35,
+        "death_penalty": 6,
+        "escape_penalty": 8
+      },
+      "education": {
+        "A": 85,
+        "B": 60,
+        "C": 35,
+        "D": 15,
+        "per_tier": 20,
+        "per_fact": 2,
+        "fact_cap": 20,
+        "school_bonus": 20
+      },
+      "satisfaction": {
+        "A": 88,
+        "B": 72,
+        "C": 55,
+        "D": 38
+      }
+    }
+  },
+  "rating": {
+    "min": 1,
+    "max": 5,
+    "weights": {
+      "appeal": 0.4,
+      "cleanliness": 0.3,
+      "satisfaction": 0.3
+    },
+    "appeal_full_pop_term": 3
+  },
+  "dinosaur": {
+    "hunger_per_day": 20,
+    "hunger_max": 100,
+    "starve_health_loss_per_day": 10,
+    "health_regen_per_day": 1,
+    "health_max": 100,
+    "sell_ratio": 0.6,
+    "sick_popularity_factor": 0.5,
+    "days_per_year": 360
+  },
+  "net_worth": {
+    "dino_value_ratio": 0.6,
+    "facility_value_ratio": 0.5,
+    "land_value_ratio": 1.0,
+    "fence_value_ratio": 0.5
+  },
+  "enclosure": {
+    "food_topup_days": 3
+  },
+  "history": {
+    "quarters_kept": 8
+  },
+  "living": {
+    "day_seconds": 6.0,
+    "tick_hz": 20,
+    "max_speed_factor": 5,
+    "max_sprites": 200,
+    "sprites_per_visitor": 0.6,
+    "fill_min_fraction": 0.8,
+    "visitor_walk_speed": 0.9,
+    "visitor_walk_speed_jitter": 0.3,
+    "dwell_ticks": 40,
+    "dwell_ticks_jitter": 40,
+    "poi_min": 2,
+    "poi_max": 4,
+    "plaza_poi_weight": 4,
+    "amenity_visit_chance": 0.7,
+    "cars_per_capacity": 12,
+    "visitors_per_car": 2,
+    "car_speed": 2.4,
+    "dino_speed": {
+      "small": 0.55,
+      "medium": 0.38,
+      "large": 0.26
+    },
+    "dino_hungry_threshold": 60,
+    "dino_hungry_speed_factor": 0.5,
+    "dino_pen_inset": {
+      "small": 0.15,
+      "medium": 0.2,
+      "large": 0.28
+    },
+    "dino_pause_ticks": 30,
+    "dino_pause_ticks_jitter": 60,
+    "dino_bob_hz": 1.4,
+    "escape_seconds": 14,
+    "escape_wander_radius": 2.0,
+    "scatter_radius": 1.5,
+    "scatter_ticks": 30,
+    "scatter_speed": 1.9,
+    "litter_max": 70,
+    "litter_regen_per_second": 0.8,
+    "staff_walk_speed": 0.85,
+    "guide_group_size": 5,
+    "guide_gather_ticks": 60,
+    "guide_dwell_ticks": 50,
+    "security_pause_ticks": 20,
+    "vet_dwell_ticks": 80,
+    "sweep_ticks": 12,
+    "lane_jitter": 0.9,
+    "lane_drift": 0.2,
+    "lane_margin": 0.07,
+    "route_jitter": 0.35,
+    "dwell_toward": [0.15, 0.85],
+    "dino_sprite_scale": {
+      "small": 1.5,
+      "medium": 2.0,
+      "large": 2.7
+    },
+    "sprite_scale": 0.72,
+    "building_scale": 0.98,
+    "dino_label_always": [],
+    "_notes": "dino_label_always lists the sizes whose pens always carry a name chip; now the real sprites are readable it is empty, so no name chips draw over the pens — hovering a pen lists its dinosaurs in the tooltip instead (chips were blocking the view of the animals). Set it to [\"small\",\"medium\",\"large\"] to bring back always-on pen chips. day_seconds is THE clock: one game day at 1x takes this many real seconds (M2.6: 6). 3x/10x run proportionally faster; agents cap at max_speed_factor. M3: day_seconds is the DEFAULT; the Settings view lets the player pick any value between day_seconds_min and day_seconds_max (state.settings.day_seconds) and the clock, visitor spawn rate and autosave all read the live value. Starving dinosaurs keep a slow breathing bob (dino_starving_bob_hz / _px) so they never read as frozen. tram_speed/tram_pause_seconds drive the Park Tram along the forecourt track (visual only). M5: truck_speed / truck_pause_seconds / crate_seconds / pop_seconds drive the delivery-truck arrival (real seconds, runs even while the clock is paused); arrival_max_wait_seconds skips the truck for a purchase the living view has not shown by then; puff_seconds is the dust puff on a prize placement and a dinosaur pop. pen_label_stack_gap_px: interlocking pens whose species-chip stacks would land within this many px of each other are pushed apart (sideways inside their own pen, else lifted). Phase 3: sprite_scale is a global multiplier on the pixel-art dino sprites (sprites/manifest.json holds each one's per-size pixel height: small 32 / medium 48 / large 64 at the 960x540 logical canvas); dino_sprite_scale still sizes the fallback drawn shapes used until an image loads. Phase 4 B1 (crowd flow): every walker keeps a persistent lane, lane_jitter = its spread as a fraction of the usable half-width (paving half-width minus lane_margin, tiles), re-drifted by up to lane_drift per edge; route_jitter scales each edge cost by a random 1..1+j per route so near-equal routes share the load; dwell_toward = [min, max] push toward the pen as a fraction of the paving half-width (capped at half-width minus lane_margin). crowd_* define the crowd metric (DPS.living.crowd(): centre band, junction skip, overlap radius) and crowd_centre_share_max is the selfTest bar; selftest holds DPS.selfTest sizes (visitors, warm-up ticks, sampled frames, ticks per frame, living-test ticks). Phase 4 B2: cars drive in along the road, up an aisle car_aisle_offset tiles west of their bay and forward into it (so every parked car sits side-on facing east), and back out into that aisle to leave, at car_reverse_factor of car_speed; car_style_weights is the relative mix of the five body styles (render/living.js CAR_STYLES), car_two_tone_share the share of cars with a white roof. dino_anim drives the procedural dinosaur motion (render/living.js dinoPose), all fractions of the sprite's size unless noted: walk_steps_per_tile = footfalls per tile walked per size (the stride follows the distance drawn); walk_stretch = squash on landing / stretch mid-stride (height fraction), walk_squash = how much width gives back (fraction of the stretch); walk_lean = forward lean and walk_rock = side-to-side rock (skew, top shift per height); walk_tail = tail lift per stride; starving_walk scales the walk for a starving animal; blend_rate = how fast (per sim second) an animal eases between standing and walking; breath_hz / breath = idle breathing rate and height fraction; rate_jitter = +/- per-animal spread of idle rates; dip_every_s = [min, max] seconds between head-dips, dip_s long, dip_lean / dip_squash deep; flick_every_s / flick_s / flick / flick_waves = the occasional tail flick; tail_split = the tail slice as a fraction of the sprite width. selftest: car_seed_samples synthetic seeds for the car-look range check, prop_px / prop_tier_min_diff_px = the scratch scale and the minimum changed pixels between consecutive prize tiers of a prop, pose_samples = times sampled per species for the pose check. Phase 4 fix pass: banner_gate_min_gap_px = the fewest clear rows (at prop_px) between the Welcome Banner's cloth and the plain gate or the arch below it.",
+    "day_seconds_min": 2,
+    "day_seconds_max": 20,
+    "dino_starving_bob_hz": 0.45,
+    "dino_starving_bob_px": 1.6,
+    "tram_speed": 1.7,
+    "tram_pause_seconds": 2.5,
+    "truck_speed": 3.0,
+    "truck_pause_seconds": 0.7,
+    "crate_seconds": 0.45,
+    "arrival_max_wait_seconds": 45,
+    "pop_seconds": 0.5,
+    "puff_seconds": 0.8,
+    "pen_label_stack_gap_px": 14,
+    "crowd_centre_band": 0.05,
+    "crowd_junction_skip": 0.45,
+    "crowd_overlap": 0.08,
+    "crowd_centre_share_max": 0.3,
+    "car_aisle_offset": 0.14,
+    "car_reverse_factor": 0.3,
+    "car_style_weights": { "sedan": 34, "hatch": 24, "van": 14, "pickup": 14, "jeep": 14 },
+    "car_two_tone_share": 0.18,
+    "dino_anim": {
+      "walk_steps_per_tile": { "small": 6, "medium": 5, "large": 4 },
+      "walk_stretch": 0.045,
+      "walk_squash": 0.5,
+      "walk_lean": 0.035,
+      "walk_rock": 0.045,
+      "walk_tail": 0.05,
+      "starving_walk": 0.5,
+      "blend_rate": 6,
+      "breath_hz": 0.3,
+      "breath": 0.018,
+      "rate_jitter": 0.2,
+      "dip_every_s": [6, 14],
+      "dip_s": 1.6,
+      "dip_lean": 0.09,
+      "dip_squash": 0.045,
+      "flick_every_s": [4, 10],
+      "flick_s": 0.7,
+      "flick": 0.09,
+      "flick_waves": 2,
+      "tail_split": 0.38
+    },
+    "selftest": { "crowd_visitors": 120, "crowd_warm_ticks": 1500, "crowd_frames": 400, "crowd_every_ticks": 10, "living_ticks": 300, "car_seed_samples": 2000, "prop_px": 4, "prop_tier_min_diff_px": 2000, "pose_samples": 40, "banner_gate_min_gap_px": 8 }
+  },
+  "parcel": {
+    "_notes": "space_per_tile x parcel tile count = enclosure capacity in space units. area_factor scales biome plot_cost by tile count (sub-linear: big parcels are a modest per-tile discount); counts missing from the table use count ^ area_factor_exponent. Fence cost = per segment x outline edges (tile edges not shared inside the parcel).",
+    "space_per_tile": 4,
+    "area_factor": {
+      "1": 1.0,
+      "2": 1.9,
+      "3": 2.75,
+      "4": 3.5,
+      "5": 4.25,
+      "6": 5.0
+    },
+    "area_factor_exponent": 0.9
+  },
+  "events": {
+    "_notes": "pause_at_speed_max: at game speeds above this, non-critical events go to the ticker and the daily digest instead of a modal. pause_kinds: event effect kinds that always open a modal (plus foreclosure, win milestones and the Quarterly Report, which are not events). 'starving' is the daily starving-dinosaur warning: an asset about to die pauses the clock even at 10x.",
+    "pause_at_speed_max": 1,
+    "pause_kinds": [
+      "escape",
+      "starving"
+    ],
+    "digest_days_kept": 30,
+    "digest_max_entries": 40
+  },
+  "save": {
+    "autosave_days": 90,
+    "autosave_days_min": 10,
+    "autosave_days_max": 90,
+    "_notes": "Autosave every N days (default = one quarter). The Settings view lets the player pick between the min and max; state.settings.autosave_days overrides the default."
+  },
+  "prizes": {
+    "toast_seconds": 6,
+    "_notes": "Prize fanfare toast lifetime. Thresholds live in data/prizes.json."
+  },
+  "facilities": {
+    "appeal_bonus_cap": 1.0,
+    "_notes": "Cap on the summed appeal_bonus from facilities (visitor center, museum store) plus park prizes, added to the appeal multiplier. Phase 2: 0.6 -> 1.0 because restrooms and the vet clinic now carry appeal too and a full park would otherwise waste its top tiers."
+  },
+  "biome": {
+    "preferred_popularity": 1.15,
+    "tolerated_popularity": 1.0,
+    "wrong_popularity": 0.7,
+    "preferred_regen": 1,
+    "wrong_health_drift": 1.5,
+    "wrong_health_floor": 30,
+    "relandscape_ratio": 0.5,
+    "warn_every_days": 30,
+    "_notes": "M4 biome mechanic (species biomes in dinosaurs.json). A dinosaur in a PREFERRED biome has its popularity multiplied by preferred_popularity and regains preferred_regen extra health per day. TOLERATED is neutral. The WRONG biome multiplies popularity by wrong_popularity and drifts health down by wrong_health_drift per day, but never below wrong_health_floor: the animal is unhappy, worth less and easier to lose to illness, yet the biome alone never kills a paid-for asset. The ticker/digest warns about each unhappy pen every warn_every_days. Re-landscape (enclosure panel) costs relandscape_ratio x the new biome's parcel price and wipes the pen's vegetation."
+  },
+  "vegetation": {
+    "growth_per_day": {
+      "desert": 0.08,
+      "plains": 0.15,
+      "marsh": 0.24
+    },
+    "veg_per_tile": 25,
+    "seeds_per_tile": 10,
+    "appeal_bonus_per_pen": 0.02,
+    "_notes": "M4 seeds -> vegetation. Plant seeds (enclosure panel) in a pen: every seed unit adds to enc.seeded until the pen is fully planted at seeds_per_tile x tiles. Each day the pen's vegetation grows by growth_per_day[biome] x tiles x (seeded / fully planted), capped at veg_per_tile x tiles (a 4-tile pen holds 100). Herbivores graze whole units of vegetation before touching park stock (1 vegetation = 1 plant unit), and the roots keep regrowing after grazing. Growth is per PLANTED TILE, so a 4-tile marsh pen makes about 0.96 free plant units a day (two starter herbivores eat 2/day: ~48% fewer plants bought), plains ~30%, desert ~16%. A fully planted pen also adds appeal_bonus_per_pen x (vegetation / cap) to park appeal (shared cap: facilities.appeal_bonus_cap). Seeds are an investment: paid once, saving every day after; plants are a recurring cost. M5: visible_floor is the smallest share of a pen's greenery that is drawn once the pen has any seeds in it, so a freshly planted or heavily grazed pen still reads as seeded rather than bare.",
+    "visible_floor": 0.14
+  },
+  "food": {
+    "warn_days": 5,
+    "restock_fill_days": 30,
+    "auto_restock_default": {
+      "on": false,
+      "threshold_days": 5,
+      "amount": 50
+    },
+    "_notes": "M4 food without round trips. warn_days: a low-food ticker/digest warning when a food type has fewer days of stock left than this (before the starving popup). restock_fill_days: the General Store Food tab pre-fills the quantity box with this many days of the park's daily need. auto_restock_default: the per-food auto-restock rule as it starts (off): when total stock of a food drops below threshold_days of need, buy amount units automatically and charge it (ticker + digest line)."
+  },
+  "marketing": {
+    "weekend_days": [
+      0,
+      6
+    ],
+    "stack_max": 3,
+    "memberships": {
+      "pass_price_default": 60,
+      "pass_price_min": 20,
+      "pass_price_max": 200,
+      "pass_price_step": 5,
+      "convert_base": 0.018,
+      "convert_satisfaction_floor": 0.3,
+      "fair_price_tickets": 10,
+      "price_exponent": 1.5,
+      "member_visit_rate": 0.05,
+      "churn_base_per_quarter": 0.1,
+      "churn_low_rating": 3,
+      "churn_extra_per_star": 0.25,
+      "max_members_per_capacity": 2
+    },
+    "_notes": "M4 marketing ladder (campaign entries: data/campaigns.json). weekend_days: day-of-week indexes (state.day % 7) that count as the weekend for the school program's weekday floor. stack_max: how many stackable campaigns (social media) can boost at once; non-stackable ones use only the strongest active boost. memberships: the season pass is priced PER QUARTER by the player between pass_price_min and pass_price_max. Each day, paying visitors convert to members at convert_base x satisfaction factor (convert_satisfaction_floor at zero satisfaction, 1 at the satisfaction cap) x price factor (1 while the pass costs at most fair_price_tickets tickets, then (fair / price) ^ price_exponent). Members visit member_visit_rate times a day each: that is the attendance floor, and those visits pay no ticket (they do buy concessions). At quarter close members churn at churn_base_per_quarter plus churn_extra_per_star for every star the park rating sits below churn_low_rating, then the survivors pay the pass price (Reports: Memberships line). Members never exceed max_members_per_capacity x the daily visitor cap. Phase 2 sweep (g): convert_base 0.006 -> 0.018 and churn_base_per_quarter 0.12 -> 0.10 so the pass reaches 15-35% of revenue averaged over its first eight quarters on a good park (it was 7-9%, still ramping; the member cap of twice the daily capacity holds the steady state under a third); churn_extra_per_star 0.2 -> 0.25 so a one-star park sheds its members to under a tenth within three quarters (0.62 a quarter, was 0.52)."
+  },
+  "overhead": {
+    "base": 500,
+    "rate_per_tile": 115,
+    "_notes": "Property tax per quarter = (base + rate_per_tile x total owned parcel tiles) x difficulty overhead_mult. Teaches fixed vs variable cost: holding land costs money whether or not it earns. Standard pays ~$700-$2500/q; Classic pays much more via a high overhead_mult. Phase 2b: 75 -> 115 to offset the secondary concession_spend revenue and cost reductions added to facilities; safe for Classic played-well (4/5 seeds survive at 2 tiles, mult 20)."
+  },
+  "juice": {
+    "_notes": "M5 juice timings (src/ui/effects.js, src/sim/agents.js). floater_min_gap_ms: cash-delta floaters closer than this merge into one. shake_ms: escape screen shake. count_up_ms: Quarterly Report numbers count from 0 to their value over this long. tip_toast_seconds: first-quarter tutorial tips stay up this long (they show one at a time; the next waits for the current one to close). All of it collapses to instant/static under Reduce motion.",
+    "floater_min_gap_ms": 250,
+    "shake_ms": 300,
+    "count_up_ms": 900,
+    "tip_toast_seconds": 9
+  }
+}

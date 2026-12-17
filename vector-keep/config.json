@@ -1,0 +1,74 @@
+{
+  "palette": {
+    "bg": "rgba(0,0,0,0)",
+    "grid": "#4A2A7A",
+    "arena": "rgba(9,4,24,0.66)",
+    "tower": "#3DF2FF",
+    "towerCore": "#0B5C78",
+    "shot": "#FFD75A",
+    "nova": "#C9A6FF",
+    "multi": "#7BE5F2",
+    "bomb": "#FF9A3D",
+    "stasis": "#6FE3C1",
+    "hp": "#5CE07A",
+    "hpLow": "#FF4D4D",
+    "gold": "#FFD75A",
+    "text": "#DCE6F2",
+    "dim": "#8A7CA8",
+    "panel": "#171C28",
+    "panelLine": "#242B3B",
+    "enemies": {
+      "mob": "#9FB4D8",
+      "dart": "#BEFF3D",
+      "brute": "#FF9A3D",
+      "splitter": "#B07FF0",
+      "boss": "#FF3B30",
+      "shield": "#5CB8FF",
+      "mender": "#3DFFC8",
+      "bomber": "#E8FF5C",
+      "phaser": "#F0F4FF"
+    }
+  },
+  "paceOptions": [
+    0.3,
+    0.7,
+    1.0
+  ],
+  "tower": {
+    "baseHp": 100,
+    "baseDamage": 8,
+    "baseFireRate": 2.0,
+    "rangeFrac": 0.46,
+    "projSpeed": 620,
+    "refArena": 560
+  },
+  "economy": {
+    "startGold": 40,
+    "waveBonusBase": 12,
+    "waveBonusPerWave": 3,
+    "interestBase": 0.05,
+    "interestCapBase": 80,
+    "interestCapPerWave": 12,
+    "endlessGoldScale": 0.35,
+    "goldScaleCap": 3
+  },
+  "fx": {
+    "particleCap": 400,
+    "shakeMax": 14,
+    "slowMoScale": 0.3,
+    "slowMoMs": 420,
+    "kbFalloff": 0.65
+  },
+  "music": true,
+  "endless": {
+    "hpGrowth": 1.06,
+    "hpPerWave": 0.6,
+    "countCap": 110
+  },
+  "late": {
+    "startWave": 20,
+    "hpPerWave": 0.9,
+    "dmgPerWave": 0.12,
+    "dmgCap": 4.0
+  }
+}

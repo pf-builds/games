@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vector Keep — single-tower defense</title>
+<meta name="description" content="A free neon single-tower defense. Forty waves, perk drafts, a permanent Forge between runs, then a Last Stand past wave 40. Hold the keep.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css?v=11">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%230B0618'/><polygon points='50,18 78,34 78,66 50,82 22,66 22,34' fill='none' stroke='%233DF2FF' stroke-width='7'/></svg>">
+</head>
+<body>
+
+<div class="screen active" id="screen-title">
+  <div class="logo">VECTOR <span>KEEP</span></div>
+  <p id="title-sub">Forty waves. One keep.</p>
+  <p id="title-best"></p>
+  <p id="title-meta"></p>
+  <div class="menu">
+    <button class="primary" id="btn-play">DEFEND</button>
+    <button id="btn-forge">◈ THE FORGE</button>
+    <button class="btn-sound" aria-label="Toggle sound"></button>
+  </div>
+  <p class="howto">Your keep fires on its own — you spend the gold. Bosses every fifth wave, a perk to pick after each. Every run earns Shards for the Forge, and the Forge makes the next run stronger.</p>
+</div>
+
+<div class="screen" id="screen-game">
+  <div class="hud">
+    <span id="hud-wave">WAVE 1/20</span>
+    <div class="hpbar"><div id="hp-fill"></div><span id="hp-text"></span></div>
+    <span class="gold">◆ <span id="hud-gold">0</span></span>
+    <button id="btn-pause" aria-label="Pause">⏸</button>
+    <button id="btn-speed" aria-label="Game speed">1×</button>
+    <button class="btn-sound" aria-label="Toggle sound"></button>
+    <button id="btn-quit" aria-label="Quit to title">✕</button>
+  </div>
+  <div id="perkrow"></div>
+  <div id="bossbar">
+    <span class="bb-name"></span>
+    <div class="bb-track"><div id="bb-ghost"></div><div id="bb-fill"></div></div>
+  </div>
+  <div id="arena-wrap"><canvas id="arena"></canvas></div>
+  <button id="btn-shop-toggle" aria-label="Toggle upgrade shop">◆ <span id="tgl-gold">0</span> · <span class="tgl-label">UPGRADES</span></button>
+  <div id="shop">
+    <div id="shop-hint">Tap a card name to see what it does</div>
+    <div class="cards">
+      <div class="card" id="card-cannon"><h3>Cannon</h3><div class="desc">Damage &amp; fire rate</div><div class="pips"></div><button></button></div>
+      <div class="card" id="card-multi"><h3>Multi</h3><div class="desc">Targets extra enemies at once</div><div class="pips"></div><button></button></div>
+      <div class="card" id="card-bomb"><h3>Bomb</h3><div class="desc">Cluster-seeking launcher, explodes on impact</div><div class="pips"></div><button></button></div>
+      <div class="card" id="card-pierce"><h3>Pierce</h3><div class="desc">Shots punch through extra enemies</div><div class="pips"></div><button></button></div>
+      <div class="card" id="card-nova"><h3>Nova</h3><div class="desc">Shockwave: damage + hurls enemies back</div><div class="pips"></div><button></button></div>
+      <div class="card" id="card-stasis"><h3>Stasis</h3><div class="desc">Slow field around the keep</div><div class="pips"></div><button></button></div>
+      <div class="card" id="card-hull"><h3>Hull</h3><div class="desc">+40 max hull, healed on install</div><div class="pips"></div><button></button></div>
+      <div class="card" id="card-armor"><h3>Armor</h3><div class="desc">Flat damage reduction per hit</div><div class="pips"></div><button></button></div>
+      <div class="card" id="card-vault"><h3>Vault</h3><div class="desc">More interest on unspent gold</div><div class="pips"></div><button></button></div>
+      <div class="card" id="card-repair"><h3>Repair</h3><div class="desc">Restore hull</div><div class="pips"></div><button></button></div>
+    </div>
+    <button class="primary" id="btn-wave">START WAVE 1</button>
+  </div>
+</div>
+
+<div id="boss-banner"><div class="beyebrow">⚠ BOSS</div><div class="bname"></div></div>
+
+<div id="threat-toast"><span class="tglyph">■</span><span class="tbody"><span class="ttitle"></span><span class="ttext"></span></span></div>
+
+<div id="info-pop">
+  <div class="ip-card">
+    <h3 class="ip-title"></h3>
+    <p class="ip-desc"></p>
+    <p class="ip-tier"></p>
+    <button id="ip-close">GOT IT</button>
+  </div>
+</div>
+<div id="pause-overlay">PAUSED</div>
+
+<!-- Perk draft: pick one of three after every fifth wave -->
+<div id="perk-draft">
+  <div class="pd-card">
+    <div class="pd-eyebrow">WAVE <span id="pd-wave"></span> CLEARED</div>
+    <h2>Choose a perk</h2>
+    <div id="pd-options"></div>
+    <div class="pd-foot"><button id="pd-reroll">⟳ REROLL</button><span id="pd-hint">Perks last for this run</span></div>
+  </div>
+</div>
+
+<!-- The Forge: permanent upgrades bought with Shards between runs -->
+<div class="screen" id="screen-forge">
+  <div class="forge-head">
+    <div class="logo small">THE <span>FORGE</span></div>
+    <div id="forge-shards">◈ 0</div>
+  </div>
+  <p class="forge-sub">Shards are earned every run and never lost. Everything here is permanent.</p>
+  <div id="forge-lanes"></div>
+  <div class="menu row">
+    <button class="primary" id="btn-forge-play">DEFEND</button>
+    <button id="btn-forge-back">TITLE</button>
+  </div>
+</div>
+
+<div class="screen" id="screen-over">
+  <div id="over-title">THE KEEP STANDS</div>
+  <p id="over-sub"></p>
+  <p id="over-newbest" style="display:none">★ NEW BEST ★</p>
+  <div id="over-shards"><span class="os-label">SHARDS EARNED</span><b id="os-earned">+0</b><span class="os-total">◈ <span id="os-total">0</span> total</span></div>
+  <div class="statrow">
+    <div class="stat"><b id="stat-kills">0</b><span>Kills</span></div>
+    <div class="stat"><b id="stat-gold">0</b><span>Gold</span></div>
+    <div class="stat"><b id="stat-time">0</b><span>Time</span></div>
+  </div>
+  <div class="menu">
+    <button class="primary" id="btn-continue">LAST STAND ▸</button>
+    <button id="btn-over-forge">◈ THE FORGE</button>
+    <button id="btn-again">DEFEND AGAIN</button>
+    <button id="btn-menu">TITLE</button>
+  </div>
+</div>
+
+<script src="src/audio.js?v=7"></script>
+<script src="src/particles.js?v=6"></script>
+<script src="src/game.js?v=23"></script>
+</body>
+</html>

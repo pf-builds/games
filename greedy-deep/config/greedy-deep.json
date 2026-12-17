@@ -1,0 +1,864 @@
+{
+  "configVersion": 28,
+  "title": "Greedy Deep",
+  "start": {
+    "gold": 0,
+    "digRate": 0,
+    "clickPower": 1,
+    "clickYield": 0.06
+  },
+  "sim": {
+    "dt": 0.1,
+    "simulateDt": 1,
+    "clicksPerSecond": 2,
+    "policy": "cheapest-affordable",
+    "maxSeconds": 14400,
+    "sampleSeconds": 60,
+    "seed": 1,
+    "ratioDepthWeight": 1000
+  },
+  "format": {
+    "sigFigs": 3,
+    "suffixes": [
+      "",
+      "K",
+      "M",
+      "B",
+      "T",
+      "Qa",
+      "Qi",
+      "Sx",
+      "Sp",
+      "Oc",
+      "No",
+      "Dc"
+    ],
+    "activeSuffixes": 11,
+    "maxChars": 7,
+    "depthDecimals": 1
+  },
+  "ores": [
+    {
+      "id": "coal",
+      "name": "Blackrock Coal",
+      "startDepth": 0,
+      "goldPerMeter": 1,
+      "pattern": "speckle",
+      "intro": "Soot and small money.",
+      "color": "#241f2e",
+      "wallColor": "#332d3c",
+      "veinColor": "#3a3442",
+      "glintColor": "#f2d488",
+      "palette": {
+        "base": "#2b2632",
+        "light": "#383244",
+        "dark": "#1d1926",
+        "speck": "#15111c"
+      }
+    },
+    {
+      "id": "copper",
+      "name": "Green Copper",
+      "startDepth": 15,
+      "goldPerMeter": 5,
+      "pattern": "vein",
+      "intro": "It goes green when it's happy.",
+      "color": "#2a2b26",
+      "wallColor": "#3c3d32",
+      "veinColor": "#3f8f6a",
+      "glintColor": "#7fe0ad",
+      "palette": {
+        "base": "#34352d",
+        "light": "#414334",
+        "dark": "#24251e",
+        "speck": "#2f6b4d"
+      }
+    },
+    {
+      "id": "silver",
+      "name": "Moonsilver",
+      "startDepth": 180,
+      "goldPerMeter": 15,
+      "pattern": "vein",
+      "intro": "Cold to the touch. Warm to the ledger.",
+      "color": "#232833",
+      "wallColor": "#333b48",
+      "veinColor": "#9fb6cc",
+      "glintColor": "#e6f2ff",
+      "palette": {
+        "base": "#2e3540",
+        "light": "#3a4351",
+        "dark": "#21262f",
+        "speck": "#6e8298"
+      }
+    },
+    {
+      "id": "starmetal",
+      "name": "Starmetal",
+      "startDepth": 600,
+      "goldPerMeter": 75,
+      "pattern": "crystal",
+      "intro": "Fell from somewhere. Stayed for the mortgage.",
+      "color": "#251d33",
+      "wallColor": "#372a4a",
+      "veinColor": "#a97ff0",
+      "glintColor": "#ffe6a0",
+      "palette": {
+        "base": "#2f2540",
+        "light": "#3c2f52",
+        "dark": "#20192e",
+        "speck": "#7250ab"
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "id": "pick",
+      "name": "Sharper Pick",
+      "desc": "Every strike bites deeper.",
+      "base": 2,
+      "ratio": 1.25,
+      "effects": [
+        {
+          "verb": "add_click",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "bit",
+      "name": "Drill Bit",
+      "desc": "The crew digs 12% faster per bit.",
+      "base": 100,
+      "ratio": 2.8,
+      "effects": [
+        {
+          "verb": "mul_rate",
+          "value": 1.12
+        }
+      ]
+    },
+    {
+      "id": "cart",
+      "name": "Bigger Cart",
+      "desc": "The crew's carts haul 12% more per trip.",
+      "base": 400,
+      "ratio": 3.0,
+      "effects": [
+        {
+          "verb": "mul_gold",
+          "value": 1.12
+        }
+      ]
+    },
+    {
+      "id": "lantern",
+      "name": "Deep Lantern",
+      "desc": "See one more band down through the dark.",
+      "base": 1500,
+      "ratio": 1.8,
+      "effects": [
+        {
+          "verb": "reveal_bands",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "rails",
+      "name": "Cart Rails",
+      "desc": "Every dwarf on the crew digs faster.",
+      "base": 20000,
+      "ratio": 3.2,
+      "effects": [
+        {
+          "verb": "add_rate_per_dwarf",
+          "value": 0.0005
+        }
+      ]
+    },
+    {
+      "id": "smelter",
+      "name": "Smelter",
+      "desc": "Burns the slag off the crew's take.",
+      "base": 40000,
+      "ratio": 3.2,
+      "effects": [
+        {
+          "verb": "mul_gold",
+          "value": 1.15
+        }
+      ]
+    },
+    {
+      "id": "braces",
+      "name": "Shaft Braces",
+      "desc": "Timber against the ceiling's opinions.",
+      "base": 60000,
+      "ratio": 1.35,
+      "effects": [
+        {
+          "verb": "mul_hazard_resist",
+          "value": 0.9
+        }
+      ]
+    },
+    {
+      "id": "elevator",
+      "name": "Elevator",
+      "desc": "The crew keeps working while you're gone.",
+      "base": 120000,
+      "ratio": 1.35,
+      "effects": [
+        {
+          "verb": "add_offline_hours",
+          "value": 1
+        },
+        {
+          "verb": "mul_offline_rate",
+          "value": 1.1
+        }
+      ]
+    }
+  ],
+  "dwarves": [
+    {
+      "id": "dorrik",
+      "name": "Dorrik Quickpick",
+      "job": "Hewer",
+      "base": 10,
+      "ratio": 2.8,
+      "effects": [
+        {
+          "verb": "add_rate",
+          "value": 0.01
+        }
+      ],
+      "flavor": "Hums. Only ever the one song.",
+      "cosmetic": {
+        "hat": "cap",
+        "beard": "braided",
+        "palette": "rust"
+      }
+    },
+    {
+      "id": "hald",
+      "name": "Hald Ironthumb",
+      "nameNote": "",
+      "job": "Striker",
+      "base": 300,
+      "ratio": 2.6,
+      "effects": [
+        {
+          "verb": "add_click",
+          "value": 2
+        }
+      ],
+      "flavor": "Hits it once. Properly.",
+      "cosmetic": {
+        "hat": "helm",
+        "beard": "forked",
+        "palette": "iron"
+      }
+    },
+    {
+      "id": "vessa",
+      "name": "Vessa Ledgerhand",
+      "job": "Carter",
+      "base": 500,
+      "ratio": 2.8,
+      "effects": [
+        {
+          "verb": "mul_gold",
+          "value": 1.04
+        }
+      ],
+      "flavor": "Counts the cart twice. Counts you once.",
+      "cosmetic": {
+        "hat": "hood",
+        "beard": "short",
+        "palette": "green"
+      }
+    },
+    {
+      "id": "nix",
+      "name": "Nix Blackcandle",
+      "nameNote": "",
+      "job": "Deep Hewer",
+      "base": 500000,
+      "ratio": 3.0,
+      "effects": [
+        {
+          "verb": "add_rate",
+          "value": 0.6
+        }
+      ],
+      "flavor": "Never seen the sky. Unimpressed by reports.",
+      "cosmetic": {
+        "hat": "none",
+        "beard": "long",
+        "palette": "ash"
+      }
+    }
+  ],
+  "eventRules": {
+    "intervalSeconds": 90,
+    "chance": 0.35,
+    "offline": false,
+    "logMax": 30
+  },
+  "events": [
+    {
+      "id": "gas_pocket",
+      "name": "Gas pocket",
+      "minDepth": 60,
+      "weight": 3,
+      "hazard": true,
+      "effects": [
+        {
+          "verb": "mul_rate_temp",
+          "value": 0.5,
+          "seconds": 20
+        }
+      ],
+      "text": "Gas pocket. Everyone out, nobody run."
+    },
+    {
+      "id": "cave_in",
+      "name": "Cave-in",
+      "minDepth": 150,
+      "weight": 2,
+      "hazard": true,
+      "effects": [
+        {
+          "verb": "add_depth",
+          "value": -5
+        }
+      ],
+      "text": "Ceiling votes no."
+    },
+    {
+      "id": "rich_seam",
+      "name": "Rich seam",
+      "minDepth": 0,
+      "weight": 4,
+      "hazard": false,
+      "effects": [
+        {
+          "verb": "mul_gold_temp",
+          "value": 3,
+          "seconds": 15
+        }
+      ],
+      "text": "A seam so fat the cart complains."
+    }
+  ],
+  "offline": {
+    "ratePercent": 0.5,
+    "capHours": 8,
+    "minSeconds": 60,
+    "maxClockSkewHours": 48,
+    "advanceDepth": true,
+    "milestoneHoldM": 2
+  },
+  "milestone": {
+    "id": "the_greedy_deep",
+    "depth": 1200,
+    "title": "The Greedy Deep",
+    "body": "The pick goes through into air. A cavern nobody cut, gold from floor to ceiling. The crew stands still for a moment. Then somebody starts checking the walls for more.",
+    "scoreFormulaId": "gold_plus_depth",
+    "endlessAfter": true,
+    "buttonLabel": "KEEP DIGGING"
+  },
+  "endless": {
+    "bandLengthM": 600,
+    "multiplierPerBand": 1.3,
+    "lengthGrowth": 0.5
+  },
+  "balance": {
+    "softCaps": {
+      "mulRate": 8,
+      "mulGold": 8
+    },
+    "ratePerDwarfCap": 20
+  },
+  "pickups": {
+    "checkSeconds": 1,
+    "maxLive": 4,
+    "bandScaleCap": 6,
+    "lanternLifetimeS": 2,
+    "hitMinCssPx": 44,
+    "hitPadBu": 6,
+    "earnWindowS": 30,
+    "incomeWindowS": 4,
+    "earnCapTapsPerSec": 16,
+    "expireBlinkS": 2,
+    "spawn": {
+      "leftXBu": [
+        10,
+        34
+      ],
+      "rightXBu": [
+        122,
+        144
+      ],
+      "aboveFaceBu": 96,
+      "belowFaceBu": 44,
+      "padTopBu": 20,
+      "padBottomBu": 30,
+      "veinClearBu": 10,
+      "minGapBu": 20
+    },
+    "types": [
+      {
+        "id": "gem",
+        "kind": "gem",
+        "label": "Gem",
+        "ratePerMinute": 0.8,
+        "rateMulPerBand": 0.92,
+        "minDepth": 0,
+        "maxLive": 2,
+        "lifetimeS": 9,
+        "clicks": [
+          1,
+          1
+        ],
+        "sizeBu": 10,
+        "reward": {
+          "kind": "gold",
+          "earnSeconds": 20,
+          "floorTaps": 25,
+          "payoutMulPerBand": 1.03
+        }
+      },
+      {
+        "id": "geode",
+        "kind": "geode",
+        "label": "Geode",
+        "ratePerMinute": 0.25,
+        "rateMulPerBand": 1.1,
+        "minDepth": 5,
+        "maxLive": 1,
+        "lifetimeS": 14,
+        "clicks": [
+          3,
+          5
+        ],
+        "sizeBu": 14,
+        "reward": {
+          "kind": "table"
+        }
+      },
+      {
+        "id": "chest",
+        "kind": "chest",
+        "label": "Chest",
+        "ratePerMinute": 0.1,
+        "rateMulPerBand": 1.1,
+        "minDepth": 10,
+        "maxLive": 1,
+        "lifetimeS": 10,
+        "clicks": [
+          1,
+          1
+        ],
+        "sizeBu": 14,
+        "reward": {
+          "kind": "buff"
+        }
+      }
+    ],
+    "buffs": [
+      {
+        "id": "income",
+        "label": "all gold ×3",
+        "verb": "mul_gold_all_temp",
+        "value": 3,
+        "seconds": 25,
+        "secondsPerBand": 2,
+        "weight": 1
+      },
+      {
+        "id": "frenzy",
+        "label": "dig ×1.5",
+        "verb": "mul_rate_temp",
+        "value": 1.5,
+        "seconds": 10,
+        "secondsPerBand": 0.5,
+        "weight": 1
+      }
+    ],
+    "geodeTable": [
+      {
+        "kind": "gold",
+        "weight": 5,
+        "earnSeconds": 40,
+        "floorTaps": 40,
+        "payoutMulPerBand": 1.03
+      },
+      {
+        "kind": "buff",
+        "weight": 3
+      },
+      {
+        "kind": "gems",
+        "weight": 2,
+        "count": 3
+      }
+    ],
+    "palette": {
+      "gem": {
+        "base": "#43d9f0",
+        "light": "#bff6ff",
+        "dark": "#1b7c9e",
+        "glint": "#ffffff",
+        "halo": "#7fe8ff"
+      },
+      "chest": {
+        "wood": "#8a5a2e",
+        "woodLit": "#b57b43",
+        "woodDark": "#4e3118",
+        "band": "#e0b040",
+        "bandDark": "#8f6a1c",
+        "halo": "#ffd66e"
+      },
+      "geode": {
+        "rock": "#9c7a58",
+        "rockLit": "#caa47a",
+        "rockDark": "#553c2a",
+        "crystal": "#c58bff",
+        "crystalLit": "#f0dcff",
+        "halo": "#e0b8ff",
+        "crack": "#24160c",
+        "rim": "rgba(246,226,255,0.9)"
+      }
+    },
+    "juice": {
+      "popChunks": 10,
+      "popSpeed": 90,
+      "popLife": 0.55,
+      "popSize": 2,
+      "popGravity": 200,
+      "crackChunks": 5,
+      "crackSpeed": 60,
+      "ringR0": 3,
+      "ringR1": 20,
+      "ringLife": 0.35,
+      "spawnRingR1": 14,
+      "spawnRingLife": 0.6,
+      "floaterSize": 8,
+      "floaterLife": 1.3,
+      "gemBurstRings": 3
+    }
+  },
+  "flavor": {
+    "bandIntro": {
+      "coal": "Soot and small money.",
+      "copper": "It goes green when it's happy.",
+      "silver": "Cold to the touch. Warm to the ledger.",
+      "starmetal": "Fell from somewhere. Stayed for the mortgage.",
+      "endless": "The map ended. The shaft did not."
+    },
+    "dwarfLines": {
+      "dorrik": "Hums. Only ever the one song.",
+      "hald": "Hits it once. Properly.",
+      "vessa": "Counts the cart twice. Counts you once.",
+      "nix": "Never seen the sky. Unimpressed by reports."
+    },
+    "eventTexts": {
+      "gas_pocket": "Gas pocket. Everyone out, nobody run.",
+      "cave_in": "Ceiling votes no.",
+      "rich_seam": "A seam so fat the cart complains."
+    },
+    "ending": {
+      "title": "The Greedy Deep",
+      "body": "The pick goes through into air. A cavern nobody cut, gold from floor to ceiling. The crew stands still for a moment. Then somebody starts checking the walls for more."
+    },
+    "welcomeBack": [
+      "You were gone. The crew dug anyway, and kept receipts.",
+      "Nobody noticed you left. The ledger noticed. The ledger always notices."
+    ],
+    "denied": "Too deep. Not yet.",
+    "fallbacks": {
+      "welcomeBack": "The crew kept digging.",
+      "dwarfLine": "Ready to work.",
+      "bandIntro": "New ground.",
+      "event": "Something happened.",
+      "ending": "The pick goes through into air.",
+      "endingTitle": "THE GREEDY DEEP"
+    }
+  },
+  "save": {
+    "key": "gd.save.v1",
+    "version": 1,
+    "autosaveSeconds": 5
+  },
+  "layout": {
+    "columnBu": 160,
+    "columnHeightBu": 406,
+    "topBarBu": 28,
+    "shaftBu": 256,
+    "tileBu": 16,
+    "wallTiles": 3,
+    "boreTiles": 4,
+    "ribbonBu": 6,
+    "minScale": 2,
+    "maxScale": 4,
+    "buPerMeter": 4,
+    "braceEveryRows": 4,
+    "faceYBu": 152,
+    "desktopBreakpoint": 900,
+    "leftRailPx": 240,
+    "rightRailPx": 300,
+    "rosterHeightBu": 22,
+    "tabBarHeightBu": 18,
+    "phoneShopMinBu": 130,
+    "phoneShaftMinBu": 180,
+    "panelHeightBu": 80,
+    "tapMinPx": 44,
+    "tabs": {
+      "dig": {
+        "label": "DIG",
+        "ids": [
+          "pick",
+          "bit"
+        ]
+      },
+      "crew": {
+        "label": "CREW",
+        "ids": [
+          "dorrik",
+          "hald",
+          "vessa",
+          "nix"
+        ]
+      },
+      "gear": {
+        "label": "GEAR",
+        "ids": [
+          "cart",
+          "lantern",
+          "rails",
+          "smelter",
+          "braces",
+          "elevator"
+        ]
+      },
+      "log": {
+        "label": "LOG",
+        "ids": []
+      }
+    },
+    "leftRailMinPx": 180,
+    "leftRailMaxPx": 240,
+    "rightRailMinPx": 240,
+    "rightRailMaxPx": 300,
+    "clickThresholdPx": 6,
+    "sideArt": {
+      "dimAlpha": 0.75,
+      "blur": 28,
+      "tileScale": 1
+    },
+    "buyQuantities": [
+      1,
+      5,
+      10,
+      0
+    ]
+  },
+  "input": {
+    "spaceMinesPerSec": 8
+  },
+  "veil": {
+    "alpha": 0.5,
+    "scanline": 2,
+    "scanlineAlpha": 0.24,
+    "color": "8,6,10",
+    "seamRows": 2
+  },
+  "vein": {
+    "xBu": 116,
+    "yBu": 104,
+    "wBu": 28,
+    "hBu": 28,
+    "glintPeriodSeconds": 1.4,
+    "strikeFlashSeconds": 0.18,
+    "floaterSeconds": 0.9,
+    "floaterRiseBu": 22,
+    "maxFloaters": 24,
+    "teaseOffsetM": 6,
+    "aboveFaceBu": 48
+  },
+  "debug": {
+    "fallbackClockMs": 33,
+    "staleFrameMs": 60,
+    "chipCollapsed": true
+  },
+  "lantern": {
+    "forwardTilesPerLevel": 3,
+    "minFaceYBu": 88,
+    "veilAlphaPerLevel": 0.1,
+    "veilAlphaFloor": 0.22
+  },
+  "camera": {
+    "ease": 0.12,
+    "snapBackMs": 3000,
+    "snapEase": 0.05,
+    "maxUpBu": 480,
+    "snapThresholdBu": 512,
+    "wheelBuPerNotch": 24
+  },
+  "sprites": {
+    "digFps": 6,
+    "walkFps": 8,
+    "cartFrameSeconds": 1.6,
+    "tileVariants": 4,
+    "tileSpecks": 34,
+    "tileClusters": 4,
+    "dwarfWBu": 14,
+    "dwarfHBu": 16,
+    "dwarfFrames": 6,
+    "dwarvesPerRow": 4,
+    "dwarfRowBu": 18,
+    "maxDwarves": 32,
+    "pickTiers": 4,
+    "pickLevelsPerTier": 6,
+    "palettes": {
+      "rust": {
+        "tunic": "#8a4b2a",
+        "beard": "#c98a4a",
+        "hat": "#6d4a2a",
+        "skin": "#e3ab7c"
+      },
+      "iron": {
+        "tunic": "#48505e",
+        "beard": "#b9bfc8",
+        "hat": "#7c848f",
+        "skin": "#dba982"
+      },
+      "green": {
+        "tunic": "#3f6b46",
+        "beard": "#8f7a4a",
+        "hat": "#2f4f36",
+        "skin": "#e0a878"
+      },
+      "ash": {
+        "tunic": "#5a5350",
+        "beard": "#d8d2c6",
+        "hat": "#3c3733",
+        "skin": "#d9a67e"
+      }
+    },
+    "timber": {
+      "post": "#6E4E2C",
+      "lit": "#9C7A46",
+      "dark": "#3d2a19"
+    },
+    "metal": {
+      "body": "#6b6f78",
+      "lit": "#9aa3ad",
+      "dark": "#3a3d45"
+    },
+    "crewTopBu": 24,
+    "dwarfRowMinBu": 9,
+    "elevatorClearBu": 0,
+    "cartWBu": 20,
+    "cartHBu": 14,
+    "elevatorWBu": 24,
+    "elevatorHBu": 28
+  },
+  "titleCard": {
+    "src": "assets/title.webp",
+    "maxBytes": 122880,
+    "fadeMs": 450
+  },
+  "audio": {
+    "masterGain": 0.5,
+    "cueGains": {
+      "strike": 1.0,
+      "strikeCrit": 1.0,
+      "oreCrack": 1.0,
+      "orePop": 1.0,
+      "cartDump": 1.0,
+      "lift": 1.0,
+      "hire": 1.0,
+      "buy": 1.0,
+      "denied": 1.0,
+      "bandBreak": 1.0,
+      "hazard": 1.0,
+      "milestone": 1.0,
+      "welcomeBack": 1.0,
+      "ui": 1.0,
+      "gem": 1.0,
+      "chestOpen": 1.0,
+      "geodeCrack": 1.0,
+      "geodeBurst": 1.0
+    },
+    "gates": {
+      "strike": 40,
+      "strikeCrit": 60,
+      "oreCrack": 50,
+      "orePop": 40,
+      "denied": 120,
+      "ui": 30,
+      "gem": 40,
+      "geodeCrack": 50
+    },
+    "ambient": {
+      "stepMs": 2200,
+      "droneHz": 55,
+      "beatRatio": 1.006,
+      "gainMin": 0.02,
+      "gainMax": 0.06,
+      "lpfHigh": 600,
+      "lpfLow": 250,
+      "tinkChance": 0.3,
+      "dripChance": 0.2
+    }
+  },
+  "particles": {
+    "max": 256,
+    "strikeChunks": 4,
+    "strikeSpeed": 100,
+    "strikeLife": 0.4,
+    "strikeSize": 2,
+    "strikeGravity": 300,
+    "orePopChunks": 6,
+    "orePopSpeed": 80,
+    "orePopLife": 0.5,
+    "orePopGravity": 180,
+    "critRingR0": 4,
+    "critRingR1": 24,
+    "critRingLife": 0.3,
+    "bandRingR0": 8,
+    "bandRingR1": 60,
+    "bandRingLife": 0.5,
+    "shakeAmountBu": 3,
+    "shakeDurationS": 0.18,
+    "floaterLife": 1.0,
+    "floaterSize": 8,
+    "cartDumpChunks": 8,
+    "endingChunks": 20,
+    "oreArcDurationS": 0.4,
+    "cartDumpRollS": 0.6
+  },
+  "ending": {
+    "pullBackScale": 0.55,
+    "pullBackDurationS": 2.0,
+    "crewFileInDelayS": 0.2,
+    "cavernHeightBu": 200,
+    "goldPilePixels": 200,
+    "columns": 3,
+    "totalDurationS": 10,
+    "shatterDurationS": 0.8,
+    "titleHoldS": 3.0
+  },
+  "crew": {
+    "faceSlots": 3,
+    "pocketSpacingBu": 32,
+    "pocketOffsetBu": 42,
+    "transitSlots": 2,
+    "transitSpacingBu": 48,
+    "hireWalkInSeconds": 1.5
+  }
+}
